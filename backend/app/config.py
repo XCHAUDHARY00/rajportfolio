@@ -17,8 +17,8 @@ class Settings:
     CLOUDFRONT_URL: str = os.getenv("CLOUDFRONT_URL", "")
     ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "dhariwalraj37@gmail.com")
-    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "raj@portfolio2026")
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "raj-portfolio-super-secret-key-2026")
+    ADMIN_PASSWORD_HASH: str = os.getenv("ADMIN_PASSWORD_HASH", "")
+    ADMIN_SESSION_SECRET: str = os.getenv("ADMIN_SESSION_SECRET", "")
 
 
 settings = Settings()

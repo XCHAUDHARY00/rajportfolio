@@ -1,76 +1,66 @@
-import base64
 import hashlib
 import hmac
 import time
-from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from jose import JWTError, jwt
+from pydantic import BaseModel, Field, SecretStr
+
 from app.config import settings
+from app.middleware.auth import require_admin
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+SESSION_SECONDS = 8 * 3600
 
 
 class LoginRequest(BaseModel):
-    username: str
-    password: str
+    username: str = Field(max_length=254)
+    password: SecretStr
 
 
-def generate_token(username: str) -> str:
-    timestamp = str(int(time.time()))
-    raw_sig = f"{username}:{timestamp}"
-    signature = hmac.new(
-        settings.JWT_SECRET.encode(),
-        raw_sig.encode(),
-        hashlib.sha256
-    ).hexdigest()
-    payload = f"{username}:{timestamp}:{signature}"
-    return base64.b64encode(payload.encode()).decode()
+def password_matches(password: str) -> bool:
+    try:
+        salt, expected = map(bytes.fromhex, settings.ADMIN_PASSWORD_HASH.split(":"))
+    except ValueError:
+        return False
+    if len(salt) < 16 or len(expected) != 32:
+        return False
+    actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
+    return hmac.compare_digest(actual, expected)
 
 
 def verify_token(token: str) -> bool:
+    if len(settings.ADMIN_SESSION_SECRET) < 32 or not settings.ADMIN_PASSWORD_HASH:
+        return False
     try:
-        decoded = base64.b64decode(token.encode()).decode()
-        parts = decoded.split(":")
-        if len(parts) != 3:
-            return False
-        username, timestamp, signature = parts
-        raw_sig = f"{username}:{timestamp}"
-        expected = hmac.new(
-            settings.JWT_SECRET.encode(),
-            raw_sig.encode(),
-            hashlib.sha256
-        ).hexdigest()
-        if not hmac.compare_digest(signature, expected):
-            return False
-        # Valid for 30 days
-        if time.time() - int(timestamp) > 30 * 86400:
-            return False
-        return True
-    except Exception:
+        claims = jwt.decode(
+            token, settings.ADMIN_SESSION_SECRET, algorithms=["HS256"],
+            audience="portfolio-admin", options={"require_exp": True, "require_aud": True},
+        )
+        return claims.get("sub") == settings.ADMIN_USERNAME
+    except JWTError:
         return False
 
 
 @router.post("/login")
-def login(req: LoginRequest):
-    valid_usernames = [
-        settings.ADMIN_USERNAME.strip().lower(),
-        settings.ADMIN_EMAIL.strip().lower(),
-    ]
-    u = req.username.strip().lower()
-    p = req.password.strip()
+def login(req: LoginRequest, response: Response):
+    if not settings.ADMIN_PASSWORD_HASH or len(settings.ADMIN_SESSION_SECRET) < 32:
+        raise HTTPException(status_code=503, detail="Admin login unavailable")
 
-    if u in valid_usernames and p == settings.ADMIN_PASSWORD:
-        token = generate_token(u)
-        return {
-            "access_token": token,
-            "token_type": "bearer",
-            "user": {
-                "username": settings.ADMIN_USERNAME,
-                "email": settings.ADMIN_EMAIL,
-            },
-        }
+    username = req.username.strip().casefold()
+    allowed = (settings.ADMIN_USERNAME.casefold(), settings.ADMIN_EMAIL.casefold())
+    if not password_matches(req.password.get_secret_value()) or not username or username not in allowed:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
 
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid username or password",
+    now = int(time.time())
+    token = jwt.encode(
+        {"sub": settings.ADMIN_USERNAME, "aud": "portfolio-admin", "iat": now, "exp": now + SESSION_SECONDS},
+        settings.ADMIN_SESSION_SECRET, algorithm="HS256",
     )
+    response.headers["Cache-Control"] = "no-store"
+    return {"access_token": token, "token_type": "bearer"}
 
+
+@router.get("/session", status_code=204)
+def session(response: Response, _: dict = Depends(require_admin)):
+    response.headers["Cache-Control"] = "no-store"

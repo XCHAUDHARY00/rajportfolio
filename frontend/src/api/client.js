@@ -7,10 +7,18 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Add auth token for admin requests
+// Remove credentials persisted by the previous login flow.
+try {
+  localStorage.removeItem('admin_token');
+} catch {
+  // The public site also works in browsers that block storage.
+}
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('admin_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (config.url === '/api/auth/session' || ['post', 'put', 'patch', 'delete'].includes(config.method) &&
+      !['/api/auth/login', '/api/contact'].includes(config.url)) {
+    const token = sessionStorage.getItem('admin_token');
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 

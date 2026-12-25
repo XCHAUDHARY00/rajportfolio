@@ -1365,7 +1365,7 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem('admin_token');
+    sessionStorage.removeItem('admin_token');
     navigate('/admin/login');
     toast.success('Logged out.');
   };

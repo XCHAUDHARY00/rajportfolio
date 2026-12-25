@@ -41,11 +41,9 @@ def verify_cognito_token(token: str) -> dict:
     """
     Verify a JWT issued by AWS Cognito.
     Returns the decoded claims on success, raises HTTPException on failure.
-    Falls back to dev mode if COGNITO_USER_POOL_ID is not configured.
     """
-    if not settings.COGNITO_USER_POOL_ID or settings.COGNITO_USER_POOL_ID == "your_pool_id":
-        # Dev fallback: accept test/dev admin tokens
-        return {"sub": "dev-admin-id", "username": "admin", "email": "dhariwalraj37@gmail.com"}
+    if not settings.COGNITO_USER_POOL_ID or not settings.COGNITO_CLIENT_ID:
+        raise HTTPException(status_code=503, detail="Authentication unavailable")
 
     try:
         # Decode header to get the key id (kid)
@@ -103,7 +101,11 @@ async def require_admin(
     """
     token = credentials.credentials
     if settings.COGNITO_USER_POOL_ID and settings.COGNITO_USER_POOL_ID != "your_pool_id":
-        return verify_cognito_token(token)
+        claims = verify_cognito_token(token)
+        verified_email = claims.get("email_verified") is True and claims.get("email")
+        if not verified_email or verified_email.casefold() != settings.ADMIN_EMAIL.casefold():
+            raise HTTPException(status_code=403, detail="Admin access required")
+        return claims
 
     from app.routers.auth import verify_token
     if verify_token(token):
