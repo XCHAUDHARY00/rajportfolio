@@ -1,3 +1,4 @@
+import { preview } from '../utils/preview';
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -126,22 +127,22 @@ export default function Certifications({
   return (
     <section
       id="certificates"
-      className="relative py-24 sm:py-32 px-4 sm:px-8 bg-[#EFECE6] dark:bg-[#121212] text-[#1C1A18] dark:text-[#FAF7F2] transition-colors border-t border-[#EDE7DD] dark:border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-24 px-4 sm:px-8 bg-[#EFECE6] dark:bg-[#121212] text-[#1C1A18] dark:text-[#FAF7F2] transition-colors border-t border-[#EDE7DD] dark:border-white/10 overflow-hidden"
     >
       {/* ── Background Ambient Glows ── */}
-      <div className="absolute top-0 -left-20 w-[450px] h-[450px] bg-[#C6E6BF]/40 dark:bg-emerald-950/20 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 -right-20 w-[500px] h-[500px] bg-[#D7CCEB]/40 dark:bg-purple-950/20 rounded-full blur-[110px] pointer-events-none" />
+      <div className="absolute top-0 left-0 w-[45%] h-[450px] bg-[#C6E6BF]/40 dark:bg-emerald-950/20 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-[45%] h-[500px] bg-[#D7CCEB]/40 dark:bg-purple-950/20 rounded-full blur-[110px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto w-full relative z-10">
         {/* ── Top Bar Header & Controls ── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-black/[0.08] dark:border-white/[0.08] mb-12">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-black/[0.08] dark:border-white/[0.08] mb-12">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-1.5">
               <Sparkles size={13} />
-              <span>ACCREDITED CREDENTIALS &amp; HONORS</span>
+              <span>Certificates &amp; achievements</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1A18] dark:text-white font-sans">
-              Certificates &amp; Achievements
+              Credentials<span className="accent">.</span>
             </h2>
             <p className="text-xs sm:text-sm font-sans text-[#736D64] dark:text-[#9A9388] mt-1 max-w-xl leading-relaxed">
               Verified certifications, virtual engineering simulations, and competitive honors earned by {profile?.name || 'Raj Chaudhary'}.
@@ -149,7 +150,7 @@ export default function Certifications({
           </div>
 
           {/* Tab Pill Switcher */}
-          <div className="flex items-center gap-2 p-1.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 backdrop-blur-md">
+          <div className="cert-tabs flex items-center gap-2 p-1.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 backdrop-blur-md">
             <button
               onClick={() => setActiveTab('certs')}
               className={`px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-2 ${
@@ -238,7 +239,8 @@ export default function Certifications({
                         <div className="my-auto py-2 w-full flex items-center justify-center relative group">
                           <div className="relative max-w-full max-h-[220px] sm:max-h-[260px] rounded-xl overflow-hidden bg-white/60 dark:bg-black/40 p-2 border border-black/10 dark:border-white/10 shadow-inner flex items-center justify-center">
                             <img
-                              src={currentCert.badge_url}
+                              {...preview(currentCert.badge_url)}
+                              loading="lazy" decoding="async"
                               alt={currentCert.name}
                               className="w-full h-full object-contain max-h-[200px] sm:max-h-[235px] rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
                             />
@@ -328,7 +330,7 @@ export default function Certifications({
               </div>
 
               {/* Navigation Controls & Counter */}
-              <div className="flex items-center gap-6 mt-8">
+              <div className="flex items-center gap-3 sm:gap-6 mt-8 max-w-full">
                 <button
                   onClick={handlePrevCert}
                   className="w-10 h-10 rounded-full border border-black/15 dark:border-white/15 bg-white/80 dark:bg-white/5 hover:bg-white text-[#1C1A18] dark:text-white flex items-center justify-center transition-all shadow-xs active:scale-90"
@@ -372,7 +374,7 @@ export default function Certifications({
                 {currentCert.name || currentCert.title}
               </h3>
 
-              <div className="flex items-center gap-3 text-xs font-mono text-[#736D64] dark:text-[#9A9388] mt-1 mb-5">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#736D64] dark:text-[#9A9388] mt-1 mb-5">
                 <span className="flex items-center gap-1 font-semibold text-[#1C1A18] dark:text-white">
                   <Building size={12} />
                   <span>{currentCert.issuer}</span>
@@ -387,7 +389,7 @@ export default function Certifications({
               {/* Summary Description */}
               <div className="rounded-2xl bg-white/70 dark:bg-white/5 border border-black/10 dark:border-white/10 p-5 mb-6 w-full shadow-xs">
                 <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[#736D64] dark:text-[#88837A] block mb-2">
-                  SUMMARY &amp; SYNOPSIS
+                  Overview
                 </span>
                 <p className="text-xs sm:text-sm font-sans text-[#403B35] dark:text-[#C5BFB5] leading-relaxed">
                   {currentCert.description}

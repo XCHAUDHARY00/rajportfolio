@@ -79,6 +79,7 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
 
   // Silent automatic flip: strictly no sound on auto rotation
   useEffect(() => {
+    if (activeRoles.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % activeRoles.length);
     }, 4500);
@@ -100,8 +101,12 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
 
   return (
     <div
+      role="button" tabIndex={0} aria-label="Show next role"
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleNext(); }
+      }}
       onClick={handleNext}
-      className="relative cursor-pointer select-none w-full max-w-[390px] sm:max-w-[480px] pt-4 group"
+      className="notebook relative cursor-pointer select-none w-full max-w-[390px] sm:max-w-[480px] pt-4 group"
       style={{ perspective: '1400px' }}
       title="Tap to flip calendar page with real sound"
     >
@@ -128,10 +133,10 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
       <div className="absolute inset-x-1.5 -bottom-1.5 h-20 rounded-2xl bg-[#DFD8CC] dark:bg-[#232327] border border-black/10 dark:border-white/5 shadow-xs z-0" />
 
       {/* ── Underneath "Next Page" Sheet (Revealed as active sheet flips) ── */}
-      <div className="absolute inset-0 top-4 z-10 rounded-2xl bg-[#F6F2EA] dark:bg-[#222226] border border-[#D5CDBC] dark:border-[#38383D] pt-6 pb-5 px-6 sm:px-8 flex flex-col justify-between overflow-hidden shadow-sm">
+      <div className="absolute inset-0 top-4 z-10 rounded-2xl bg-[#F6F2EA] dark:bg-[#222226] border border-[#D5CDBC] dark:border-[#38383D] pt-4 pb-3 px-4 sm:px-6 flex flex-col justify-between overflow-hidden shadow-sm">
         {/* Subtle notebook ruled lines */}
         <div className="absolute inset-x-0 bottom-4 h-px bg-black/[0.04] dark:bg-white/[0.04]" />
-        <div className="relative min-h-[52px] flex items-center">
+        <div className="relative min-h-[38px] flex items-center">
           <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-[#1C1A18]/50 dark:text-[#FAF7F2]/50 font-sans">
             {nextRole}
           </h2>
@@ -145,7 +150,7 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
       </div>
 
       {/* ── Active Turning Page Sheet (Realistic 3D Paper Fold & Shadow) ── */}
-      <div className="relative z-20 min-h-[130px] sm:min-h-[142px]">
+      <div className="relative z-20 min-h-[96px]">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={index}
@@ -177,7 +182,7 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
               transformOrigin: 'top center',
               transformStyle: 'preserve-3d',
             }}
-            className="w-full rounded-2xl bg-white dark:bg-[#2A2A2E] border border-[#DDD6C9] dark:border-[#3E3E44] shadow-[0_18px_38px_-10px_rgba(0,0,0,0.18)] dark:shadow-[0_22px_45px_-10px_rgba(0,0,0,0.7)] pt-6 pb-5 px-6 sm:px-8 flex flex-col justify-between overflow-hidden"
+            className="w-full rounded-2xl bg-white dark:bg-[#2A2A2E] border border-[#DDD6C9] dark:border-[#3E3E44] shadow-[0_18px_38px_-10px_rgba(0,0,0,0.18)] dark:shadow-[0_22px_45px_-10px_rgba(0,0,0,0.7)] pt-4 pb-3 px-4 sm:px-6 flex flex-col justify-between overflow-hidden"
           >
             {/* Dynamic Paper Fold Crease Shadow */}
             <motion.div
@@ -204,17 +209,17 @@ export default function SpiralNotebook({ profile = {}, roles = null }) {
             <div className="absolute inset-x-0 bottom-4 h-px bg-black/[0.04] dark:bg-white/[0.04]" />
 
             {/* Role Title Headline */}
-            <div className="relative min-h-[52px] flex items-center z-10">
+            <div className="relative min-h-[38px] flex items-center z-10">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1C1A18] dark:text-[#FAF7F2] font-sans">
                 {currentRole}
               </h2>
             </div>
 
             {/* Page Footer Meta & Interactive Hint */}
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#8C877D] dark:text-[#88837A] pt-2 z-10 border-t border-black/[0.05] dark:border-white/[0.06]">
+            <div className="flex items-center justify-between text-[11px] font-mono text-[#60584b] dark:text-[#C2BBAE] pt-2 z-10 border-t border-black/[0.05] dark:border-white/[0.06]">
               <span className="text-[10px] uppercase tracking-wider opacity-85 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                <span>Tap to flip (paper sound on tap)</span>
+                <span>Flip page →</span>
               </span>
               <span className="font-semibold text-[#1C1A18] dark:text-[#FAF7F2]">
                 {pageNumber} / {totalPages}

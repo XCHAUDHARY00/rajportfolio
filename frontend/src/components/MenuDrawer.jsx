@@ -5,10 +5,10 @@ import LiveClock from './LiveClock';
 const ROUTES = [
   { num: '01', label: 'Home', href: '#hero' },
   { num: '02', label: 'Certificates & Achievements', action: 'certificates' },
-  { num: '03', label: 'Skills & Ability Card', action: 'skills' },
+  { num: '03', label: 'Skills', action: 'skills' },
   { num: '04', label: 'Projects', href: '#doors' },
-  { num: '05', label: 'My Story (Timeline)', href: '#story' },
-  { num: '06', label: 'Contact & Hire', href: '#contact' },
+  { num: '05', label: 'My story', href: '#story' },
+  { num: '06', label: 'Contact', href: '#contact' },
 ];
 
 export default function MenuDrawer({ isOpen, onClose, onSelectRoute, profile }) {

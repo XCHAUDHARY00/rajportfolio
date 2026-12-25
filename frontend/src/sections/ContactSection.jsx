@@ -59,7 +59,7 @@ export default function ContactSection({ profile }) {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="rounded-[2.5rem] bg-[#FAF7F2] dark:bg-[#18181B] text-[#1C1A18] dark:text-white p-8 sm:p-14 border border-black/10 dark:border-white/10 shadow-2xl relative overflow-hidden mb-16 transition-colors"
+          className="rounded-[2.5rem] bg-[#FAF7F2] dark:bg-[#18181B] text-[#1C1A18] dark:text-white p-5 sm:p-14 border border-black/10 dark:border-white/10 shadow-2xl relative overflow-hidden mb-16 transition-colors"
         >
           {/* Subtle glow circle */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-amber-400/15 dark:bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -73,13 +73,13 @@ export default function ContactSection({ profile }) {
               </div>
 
               <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1A18] dark:text-white font-sans leading-tight">
-                Need something built?
+                Have a project in mind?
                 <br />
-                <span className="text-amber-600 dark:text-amber-400 font-light">Let&apos;s make it happen.</span>
+                <span className="accent font-semibold">Let&apos;s make it happen.</span>
               </h2>
 
               <p className="text-sm font-sans text-[#5E5A53] dark:text-white/70 mt-4 max-w-md leading-relaxed">
-                Whether you need a high-throughput backend, API integration, cloud migration, or full-stack application &mdash; my inbox is open.
+                Tell me what you’re building and how I can help.
               </p>
 
               {/* Direct Details */}
@@ -109,7 +109,7 @@ export default function ContactSection({ profile }) {
 
             {/* Right 6 cols: Message Form */}
             <div className="lg:col-span-6">
-              <form onSubmit={handleSubmit} className="space-y-3.5 bg-white/70 dark:bg-white/5 p-6 rounded-2xl border border-black/10 dark:border-white/10 backdrop-blur-sm shadow-sm">
+              <form onSubmit={handleSubmit} className="space-y-3.5 bg-white/70 dark:bg-white/5 p-3 sm:p-6 rounded-2xl border border-black/10 dark:border-white/10 backdrop-blur-sm shadow-sm">
                 <div>
                   <input
                     type="text"
@@ -185,7 +185,7 @@ export default function ContactSection({ profile }) {
       </div>
 
       {/* ── Floating Back to Top Button (Matching all 5 Screenshots) ── */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="absolute bottom-4 right-4 z-10">
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -204,7 +204,7 @@ export default function ContactSection({ profile }) {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#1C1A18]/95 text-white border border-white/15 shadow-2xl backdrop-blur-md flex items-center gap-3 sm:gap-4 text-xs font-sans max-w-[95vw]"
+            className="consent fixed inset-x-0 mx-auto w-fit z-40 px-3 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[#1C1A18]/95 text-white border border-white/15 shadow-2xl backdrop-blur-md flex items-center gap-3 sm:gap-4 text-xs font-sans max-w-[95vw]"
           >
             <span className="text-[11px] text-white/80 hidden sm:inline">
               May I count your visit with Google Analytics? It sets cookies.
@@ -213,7 +213,7 @@ export default function ContactSection({ profile }) {
               Allow analytics cookies?
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 whitespace-nowrap">
               <button
                 onClick={() => handleConsent(false)}
                 className="px-3 py-1 rounded-full text-[11px] font-medium text-white/70 hover:text-white transition-colors"

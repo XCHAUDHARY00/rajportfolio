@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import Header from '../components/Header';
 import Hero from '../sections/Hero';
 import AbilityCardModal from '../components/AbilityCardModal';
@@ -11,7 +10,6 @@ import Certifications from '../sections/Certifications';
 import ProjectCategoryView from '../sections/ProjectCategoryView';
 import StoryTimeline from '../sections/StoryTimeline';
 import ContactSection from '../sections/ContactSection';
-import LoadingScreen from '../components/LoadingScreen';
 import {
   getProfile,
   getProjects,
@@ -22,13 +20,13 @@ import {
 } from '../api/portfolio';
 
 export default function Portfolio() {
-  const [profile, setProfile] = useState(null);
-  const [projects, setProjects] = useState([]);
+  const [profile, setProfile] = useState({});
+  const [projects, setProjects] = useState(null);
   const [skills, setSkills] = useState([]);
   const [experience, setExperience] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [achievements, setAchievements] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [projectError, setProjectError] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,67 +45,32 @@ export default function Portfolio() {
     : null;
 
   useEffect(() => {
-    const fetchAll = async () => {
-      try {
-        const [p, pr, sk, ex, ce, ac] = await Promise.allSettled([
-          getProfile(),
-          getProjects(),
-          getSkills(),
-          getExperience(),
-          getCertifications(),
-          getAchievements(),
-        ]);
-        if (p.status === 'fulfilled') setProfile(p.value.data);
-        if (pr.status === 'fulfilled') setProjects(pr.value.data);
-        if (sk.status === 'fulfilled') setSkills(sk.value.data);
-        if (ex.status === 'fulfilled') setExperience(ex.value.data);
-        if (ce.status === 'fulfilled') setCertifications(ce.value.data);
-        if (ac.status === 'fulfilled') setAchievements(ac.value.data);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAll();
+    let active = true;
+    const load = (request, update) => request()
+      .then(({ data }) => { if (active) update(data); })
+      .catch(() => { if (active && request === getProjects) setProjectError(true); });
+
+    load(getProfile, setProfile);
+    load(getProjects, setProjects);
+    load(getSkills, setSkills);
+    load(getExperience, setExperience);
+    load(getCertifications, setCertifications);
+    load(getAchievements, setAchievements);
+    return () => { active = false; };
   }, []);
 
-  const handleEnterCategory = (categoryId) => {
-    navigate(`/projects/${categoryId}`);
-    setTimeout(() => {
-      const doorsEl = document.querySelector('#doors') || document.querySelector('#category-projects');
-      if (doorsEl) {
-        doorsEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 60);
-  };
+  useEffect(() => {
+    if (insideDoorCategory || location.pathname === '/projects') {
+      document.getElementById('doors')?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, [location.pathname, insideDoorCategory]);
 
   const handleBackToDoors = () => {
-    navigate('/');
-    setTimeout(() => {
-      const doorsEl = document.querySelector('#doors');
-      if (doorsEl) {
-        doorsEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 60);
-  };
-
-  const handleOpenSkills = () => {
-    const el = document.querySelector('#skills');
-    if (el && !insideDoorCategory) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      navigate('/skills');
-    }
+    navigate('/#doors');
+    document.getElementById('doors')?.scrollIntoView();
   };
   const handleOpenSkillsModal = () => navigate('/skills');
   const handleCloseSkills = () => navigate('/');
-
-  const handleOpenCertificates = () => {
-    const el = document.querySelector('#certificates');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-  const handleOpenCertificatesModal = () => handleOpenCertificates();
   const handleCloseCertificates = () => navigate('/');
 
   const handleOpenAbilityCard = () => navigate('/ability');
@@ -118,17 +81,9 @@ export default function Portfolio() {
       {/* ── Fixed Header with Live Clock & Pull-Cord Light Switch ── */}
       <Header
         profile={profile}
-        onSelectDoorCategory={(id) => navigate(`/projects/${id}`)}
-        onOpenCertificates={handleOpenCertificates}
-        onOpenSkills={handleOpenSkills}
         isInsideDoorCategory={Boolean(insideDoorCategory)}
         onBackToDoors={handleBackToDoors}
       />
-
-      {/* ── 3D Colorful Ambient Loading Screen ── */}
-      <AnimatePresence>
-        {loading && <LoadingScreen onFinish={() => setLoading(false)} />}
-      </AnimatePresence>
 
       <main>
           {/* ── 1. Hero Section with 3D Spiral Notebook & Portrait ── */}
@@ -137,13 +92,12 @@ export default function Portfolio() {
             onOpenAbilityCard={handleOpenAbilityCard}
           />
 
-          {/* ── 2. Projects — Studio Display Stacking Cards (Always Visible) ── */}
+          {/* ── 2. Filterable project gallery ── */}
           <ProjectCategoryView
             projects={projects}
             activeCategoryId={insideDoorCategory || 'all'}
-            onSelectCategory={(id) => navigate(`/projects/${id}`)}
-            onBackToDoors={handleBackToDoors}
-            showAllOnHome={!insideDoorCategory}
+            error={projectError}
+            onSelectCategory={id => id === 'all' ? handleBackToDoors() : navigate('/projects/' + id)}
           />
 
           {/* ── 3. Skills Section (Single Page Application Flow) ── */}

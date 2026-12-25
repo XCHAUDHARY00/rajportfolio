@@ -1,3 +1,4 @@
+import { preview } from '../utils/preview';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -716,7 +717,7 @@ function ProjectsTab() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between border-b border-[#EDE7DD] pb-5">
+      <div className="flex flex-wrap gap-3 items-center justify-between border-b border-[#EDE7DD] pb-5">
         <div>
           <h2 className="text-2xl font-medium tracking-tight text-[#1C1A18]">Projects &amp; Systems</h2>
           <p className="text-xs font-sans text-[#5E5A53] mt-1">Select category (iOS Developer, Web Developer, Backend) and upload screenshots.</p>
@@ -834,13 +835,13 @@ function ProjectsTab() {
           const imgs = (p.images && p.images.length > 0) ? p.images : (p.image_url ? [p.image_url] : []);
           return (
             <div key={p.id} className="bg-white border border-[#EDE7DD] p-5 rounded-2xl flex flex-col gap-4 shadow-sm">
-              <div className="flex items-start gap-4">
+              <div className="flex flex-wrap items-start gap-4">
                 <div className="w-16 h-16 rounded-xl bg-[#FAF7F2] border border-[#EDE7DD] flex-shrink-0 overflow-hidden flex items-center justify-center">
                   {imgs[0]
-                    ? <img src={imgs[0]} alt={p.title} className="w-full h-full object-cover" />
+                    ? <img {...preview(imgs[0], "64px")} loading="lazy" alt={p.title} className="w-full h-full object-cover" />
                     : <span className="text-[#1C1A18] font-bold text-xl">{p.title?.[0]}</span>}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 max-lg:basis-1/2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-sans font-semibold text-[#1C1A18] text-base">{p.title}</p>
                     {p.category && (
@@ -872,7 +873,7 @@ function ProjectsTab() {
                     <span>Photos</span>
                     <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleMultipleImagesUpload(e, p.id)} />
                   </label>
-                  <button onClick={() => handleEdit(p)} className={btnOutline}><Edit2 size={13} /></button>
+                  <button aria-label="Edit project" onClick={() => handleEdit(p)} className={btnOutline}><Edit2 size={13} /></button>
                   <button onClick={() => handleDelete(p.id)} className={btnDanger}><Trash2 size={13} /></button>
                 </div>
               </div>
@@ -889,7 +890,7 @@ function ProjectsTab() {
                   <div className="flex flex-wrap gap-2.5">
                     {imgs.map((imgUrl, i) => (
                       <div key={i} className="relative w-20 h-14 rounded-lg overflow-hidden border border-[#EDE7DD] group bg-[#FAF7F2]">
-                        <img src={imgUrl} alt={`Screenshot ${i + 1}`} className="w-full h-full object-cover" />
+                        <img {...preview(imgUrl, "80px")} loading="lazy" alt={`Screenshot ${i + 1}`} className="w-full h-full object-cover" />
                         <button
                           onClick={() => handleDeleteImage(p.id, imgUrl)}
                           className="absolute inset-0 bg-red-600/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -1425,7 +1426,7 @@ export default function AdminDashboard() {
           <span className="bg-[#EFEAE2] text-[#2C2926] text-xs font-bold px-2 py-0.5 rounded border border-[#E3DBD0]">RC</span>
           <span className="font-medium text-sm text-[#1C1A18]">CMS Admin</span>
         </div>
-        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="text-[#1C1A18]">
+        <button aria-label="Toggle admin menu" onClick={() => setSidebarOpen(!sidebarOpen)} className="text-[#1C1A18]">
           {sidebarOpen ? <X size={20} /> : <ChevronDown size={20} />}
         </button>
       </div>
@@ -1451,7 +1452,7 @@ export default function AdminDashboard() {
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto bg-[#FAF7F2]">
-        <div className="p-6 md:p-12 max-w-5xl mx-auto mt-12 md:mt-0">
+        <div className="p-4 lg:p-12 max-w-5xl mx-auto mt-12 md:mt-0">
           {renderTab()}
         </div>
       </main>

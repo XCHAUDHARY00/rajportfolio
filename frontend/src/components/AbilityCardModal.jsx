@@ -28,6 +28,18 @@ export default function AbilityCardModal({ isOpen, onClose, profile }) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = event => { if (event.key === 'Escape') onClose(); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', close);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', close);
+    };
+  }, [isOpen, onClose]);
+
   const handleMouseMove = (e) => {
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -46,7 +58,7 @@ export default function AbilityCardModal({ isOpen, onClose, profile }) {
   const glareX = Math.round(mousePos.x * 100);
   const glareY = Math.round(mousePos.y * 100);
 
-  const photoUrl = profile?.photo_url || profile?.profile_photo_url || '/raj_photo.png';
+  const photoUrl = profile?.photo_url || profile?.profile_photo_url;
 
   const engineeringStats = [
     { name: 'Backend & High-Throughput APIs', val: 96, icon: Server, color: '#F59E0B' },
@@ -103,7 +115,7 @@ export default function AbilityCardModal({ isOpen, onClose, profile }) {
 
           {/* Card Container */}
           <div
-            className="relative z-10 flex flex-col items-center max-w-[420px] w-full my-auto py-4"
+            className="relative z-10 flex flex-col items-center max-w-[420px] w-full my-auto pt-14 pb-4 sm:py-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header pill indicator */}
@@ -124,7 +136,7 @@ export default function AbilityCardModal({ isOpen, onClose, profile }) {
               onMouseLeave={handleMouseLeave}
               onClick={() => setIsFlipped(!isFlipped)}
               style={{ perspective: '1500px' }}
-              className="w-full aspect-[1/1.6] max-h-[660px] cursor-pointer select-none relative group"
+              className="w-full aspect-[1/1.6] min-h-[590px] max-h-[660px] cursor-pointer select-none relative group"
             >
               <motion.div
                 animate={{
@@ -181,7 +193,7 @@ export default function AbilityCardModal({ isOpen, onClose, profile }) {
                         <img
                           src={photoUrl}
                           alt="Raj Chaudhary"
-                          className="w-full h-full object-cover object-top filter brightness-105 contrast-105"
+                          className="w-full h-full object-cover object-[center_30%]"
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center text-amber-400">

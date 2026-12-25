@@ -130,7 +130,7 @@ export default function CertificatesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#EFECE6] dark:bg-[#121212] text-[#1C1A18] dark:text-[#FAF7F2] transition-colors selection:bg-[#DDA74F] selection:text-[#121212]">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#EFECE6] dark:bg-[#121212] text-[#1C1A18] dark:text-[#FAF7F2] transition-colors selection:bg-[#DDA74F] selection:text-[#121212]">
       {/* ── Background Subtle Ambient Glow ── */}
       <div className="absolute top-0 -left-20 w-[450px] h-[450px] bg-[#C6E6BF]/50 dark:bg-emerald-950/20 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-0 -right-20 w-[500px] h-[500px] bg-[#D7CCEB]/50 dark:bg-purple-950/20 rounded-full blur-[110px] pointer-events-none" />

@@ -66,9 +66,9 @@ export default function Skills({ skills, onOpenFullSkills }) {
   const grouped = groupSkills(skills);
 
   return (
-    <section id="skills" className="bg-[#FAF7F2] dark:bg-[#141416] text-[#1C1A18] dark:text-[#FAF7F2] py-24 sm:py-32 border-t border-[#EDE7DD] dark:border-white/10 transition-colors">
+    <section id="skills" className="bg-[#FAF7F2] dark:bg-[#141416] text-[#1C1A18] dark:text-[#FAF7F2] py-16 sm:py-24 border-t border-[#EDE7DD] dark:border-white/10 transition-colors">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -78,13 +78,13 @@ export default function Skills({ skills, onOpenFullSkills }) {
           >
             <div className="text-amber-600 dark:text-amber-400 text-xs font-mono font-bold uppercase tracking-[0.18em] mb-3 flex items-center gap-1.5">
               <Sparkles size={13} />
-              <span>TECHNICAL ARSENAL</span>
+              <span>Skills</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#1C1A18] dark:text-white leading-tight font-sans">
-              Technologies &amp; Frameworks
+              My toolkit<span className="accent">.</span>
             </h2>
             <p className="text-[#5E5A53] dark:text-[#A0998E] text-sm mt-3 font-normal leading-relaxed">
-              Modern full-stack, native iOS, and scalable backend platforms engineered for high throughput and reliable execution.
+              The tools I use to build apps, APIs and cloud services.
             </p>
           </motion.div>
 
