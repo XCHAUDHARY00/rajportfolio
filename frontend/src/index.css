@@ -290,14 +290,43 @@
 .work h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; letter-spacing: -.06em; line-height: 1.1; }
 .filters, .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .filters button { border-radius: 30px; padding: 11px 18px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.work-stack {
+  display: grid;
+  gap: clamp(32px, 6svh, 72px);
+  isolation: isolate;
+}
 .work-card {
+  position: relative;
   display: grid;
   grid-template-columns: 52% 1fr;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 28px;
   padding: 12px;
-  margin-top: 24px;
+  box-shadow: 0 12px 36px -20px #20180940;
+}
+.work-card :focus-visible { scroll-margin-block: 84px; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-card:nth-child(2) { --step: 1; }
+  .work-card:nth-child(3) { --step: 2; }
+  .work-card:nth-child(n+4) { --step: 3; }
+  .work-stack:not(:has(:focus-visible)) .work-card:not(:only-child) {
+    --shade: calc(var(--depth, 0) * .1);
+    position: sticky;
+    top: min(calc(84px + var(--step, 0) * 14px), calc(100svh - var(--card-height, 0px) - 40px));
+    transform-origin: top center;
+    transform: scale(calc(1 - var(--depth, 0) * .035));
+    box-shadow: 0 -4px 18px -10px #20180938, 0 20px 36px -22px #20180955;
+  }
+  .work-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #130f0c;
+    opacity: var(--shade, 0);
+    pointer-events: none;
+  }
 }
 .work-art {
   display: grid;

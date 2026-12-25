@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Maximize2, X, CheckCircle2, ArrowUpRight, Laptop, Smartphone } from 'lucide-react';
 import { projectCategory } from '../utils/projectCategory';
@@ -12,6 +12,55 @@ const categories = {
 function getStackArray(stack) {
   return (Array.isArray(stack) ? stack : [stack || ''])
     .flatMap(item => item.split(/[•,\n]/)).map(item => item.trim()).filter(Boolean);
+}
+
+function ProjectStack({ projects, onOpen }) {
+  const stack = useRef(null);
+
+  useLayoutEffect(() => {
+    const cards = Array.from(stack.current.children);
+    if (cards.length < 2) return;
+
+    // Use unscaled heights so a tall card scrolls past its actions before pinning.
+    const resize = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        target.style.setProperty('--card-height', target.offsetHeight + 'px');
+      }
+      paint();
+    });
+    cards.forEach(card => resize.observe(card));
+
+    // Read layout in one pass. Only the next two cards contribute to depth.
+    function paint() {
+      const boxes = cards.map(card => ({ top: card.getBoundingClientRect().top, height: card.offsetHeight }));
+      cards.forEach((card, i) => {
+        const { top, height } = boxes[i];
+        const overlap = next => next ? Math.min(1, Math.max(0, 1 - (next.top - top) / height)) : 0;
+        const depth = overlap(boxes[i + 1]) + overlap(boxes[i + 2]);
+        card.style.setProperty('--depth', depth.toFixed(3));
+      });
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        paint();
+        window.addEventListener('scroll', paint, { passive: true });
+      } else {
+        window.removeEventListener('scroll', paint);
+      }
+    });
+    visibility.observe(stack.current);
+    return () => {
+      resize.disconnect();
+      visibility.disconnect();
+      window.removeEventListener('scroll', paint);
+    };
+  }, [projects]);
+
+  return (
+    <div className="work-stack" ref={stack}>
+      {projects.map(p => <ProjectCard key={p.id} project={p} onOpen={() => onOpen(p)} />)}
+    </div>
+  );
 }
 
 function ProjectCard({ project, onOpen }) {
@@ -50,7 +99,8 @@ export default function ProjectCategoryView({ projects, activeCategoryId, onSele
   const [selectedImageModal, setSelectedImageModal] = useState(null);
   const [detailProject, setDetailProject] = useState(null);
   const active = projectCategory({ category: activeCategoryId || 'all' });
-  const filtered = (projects || []).filter(p => active === 'all' || projectCategory(p) === active);
+  const filtered = useMemo(() => (projects || []).filter(p =>
+    active === 'all' || projectCategory(p) === active), [projects, active]);
   const filters = Object.keys(categories).filter(key =>
     key === 'all' || key === active || projects?.some(p => projectCategory(p) === key));
 
@@ -81,7 +131,7 @@ export default function ProjectCategoryView({ projects, activeCategoryId, onSele
             ))}
           </div>
         </div>
-        {filtered.map(p => <ProjectCard key={p.id} project={p} onOpen={() => setDetailProject(p)} />)}
+        <ProjectStack projects={filtered} onOpen={setDetailProject} />
         {!filtered.length && <p role="status">{error ? 'Projects could not load. Please refresh to retry.' :
           projects ? 'No projects in this category yet.' : 'Loading projects…'}</p>}
       </div>
